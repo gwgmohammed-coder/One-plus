@@ -1,3 +1,4 @@
+
 package com.madar.oneplussettings
 
 import android.content.Intent
@@ -33,11 +34,18 @@ private val PanelColor = Color.White
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         setContent {
-            MaterialTheme(colorScheme = lightColorScheme(
-                primary = Accent, onPrimary = Color.White, background = Surface,
-                surface = Card, onSurface = Ink, onSurfaceVariant = Muted
-            )) {
+            MaterialTheme(
+                colorScheme = lightColorScheme(
+                    primary = Accent,
+                    onPrimary = Color.White,
+                    background = Surface,
+                    surface = PanelColor,
+                    onSurface = Ink,
+                    onSurfaceVariant = Muted
+                )
+            ) {
                 SettingsHome(
                     onOpen = { action -> openSystemPage(action) }
                 )
@@ -65,18 +73,31 @@ class MainActivity : ComponentActivity() {
             "about" -> Intent(Settings.ACTION_DEVICE_INFO_SETTINGS)
             else -> Intent(Settings.ACTION_SETTINGS)
         }
-        try { startActivity(intent) } catch (_: Exception) {
+
+        try {
+            startActivity(intent)
+        } catch (_: Exception) {
             startActivity(Intent(Settings.ACTION_SETTINGS))
         }
     }
 }
 
-private data class SettingItem(val title: String, val subtitle: String, val icon: ImageVector, val action: String)
-private data class SettingGroup(val title: String, val items: List<SettingItem>)
+private data class SettingItem(
+    val title: String,
+    val subtitle: String,
+    val icon: ImageVector,
+    val action: String
+)
+
+private data class SettingGroup(
+    val title: String,
+    val items: List<SettingItem>
+)
 
 @Composable
 private fun SettingsHome(onOpen: (String) -> Unit) {
     var query by remember { mutableStateOf("") }
+
     val groups = listOf(
         SettingGroup("Connectivity", listOf(
             SettingItem("Wi-Fi", "Networks and internet access", Icons.Rounded.Wifi, "wifi"),
@@ -101,75 +122,171 @@ private fun SettingsHome(onOpen: (String) -> Unit) {
             SettingItem("About device", "Device information and Android version", Icons.Rounded.Info, "about")
         ))
     )
-    val filtered = groups.map { g -> g.copy(items = g.items.filter {
-        query.isBlank() || it.title.contains(query, true) || it.subtitle.contains(query, true)
-    }) }.filter { it.items.isNotEmpty() }
+
+    val filtered = groups.map { group ->
+        group.copy(
+            items = group.items.filter {
+                query.isBlank() ||
+                    it.title.contains(query, true) ||
+                    it.subtitle.contains(query, true)
+            }
+        )
+    }.filter { it.items.isNotEmpty() }
 
     Scaffold(containerColor = Surface) { padding ->
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 32.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+            contentPadding = PaddingValues(
+                start = 20.dp,
+                end = 20.dp,
+                top = 22.dp,
+                bottom = 32.dp
+            ),
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Settings", fontSize = 31.sp, fontWeight = FontWeight.Bold, color = Ink)
-                        Text("Your device, your way", color = Muted, fontSize = 14.sp)
+                        Text(
+                            "Settings",
+                            fontSize = 31.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Ink
+                        )
+                        Text(
+                            "Your device, your way",
+                            color = Muted,
+                            fontSize = 14.sp
+                        )
                     }
-                    Box(Modifier.size(44.dp).background(Accent, CircleShape), contentAlignment = Alignment.Center) {
-                        Text("N", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 22.sp)
+
+                    Box(
+                        Modifier
+                            .size(44.dp)
+                            .background(Accent, CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            "N",
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 22.sp
+                        )
                     }
                 }
             }
+
             item {
                 OutlinedTextField(
-                    value = query, onValueChange = { query = it },
+                    value = query,
+                    onValueChange = { query = it },
                     modifier = Modifier.fillMaxWidth(),
                     placeholder = { Text("Search settings") },
-                    leadingIcon = { Icon(Icons.Rounded.Search, null, tint = Muted) },
-                    trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Rounded.Close, null) } },
+                    leadingIcon = {
+                        Icon(Icons.Rounded.Search, null, tint = Muted)
+                    },
+                    trailingIcon = {
+                        if (query.isNotEmpty()) {
+                            IconButton(onClick = { query = "" }) {
+                                Icon(Icons.Rounded.Close, null)
+                            }
+                        }
+                    },
                     singleLine = true,
                     shape = RoundedCornerShape(18.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        unfocusedContainerColor = PanelColor, focusedContainerColor = PanelColor,
-                        unfocusedBorderColor = Color.Transparent, focusedBorderColor = Accent
+                        unfocusedContainerColor = PanelColor,
+                        focusedContainerColor = PanelColor,
+                        unfocusedBorderColor = Color.Transparent,
+                        focusedBorderColor = Accent
                     )
                 )
             }
+
             item {
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF20242B)),
+                    colors = CardDefaults.cardColors(
+                        containerColor = Color(0xFF20242B)
+                    ),
                     shape = RoundedCornerShape(22.dp),
-                    modifier = Modifier.fillMaxWidth().clickable { onOpen("about") }
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onOpen("about") }
                 ) {
-                    Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(46.dp).background(Color(0xFF343A44), CircleShape), contentAlignment = Alignment.Center) {
-                            Icon(Icons.Rounded.PhoneAndroid, null, tint = Color.White)
+                    Row(
+                        Modifier.padding(18.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            Modifier
+                                .size(46.dp)
+                                .background(Color(0xFF343A44), CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                Icons.Rounded.PhoneAndroid,
+                                null,
+                                tint = Color.White
+                            )
                         }
+
                         Spacer(Modifier.width(14.dp))
+
                         Column(Modifier.weight(1f)) {
-                            Text("Motorola Edge+", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
-                            Text("Device information", color = Color(0xFFB9C0CA), fontSize = 12.sp)
+                            Text(
+                                "Motorola Edge+",
+                                color = Color.White,
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 17.sp
+                            )
+                            Text(
+                                "Device information",
+                                color = Color(0xFFB9C0CA),
+                                fontSize = 12.sp
+                            )
                         }
-                        Icon(Icons.Rounded.ChevronRight, null, tint = Color.White)
+
+                        Icon(
+                            Icons.Rounded.ChevronRight,
+                            null,
+                            tint = Color.White
+                        )
                     }
                 }
             }
+
             items(filtered) { group ->
                 Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    Text(group.title.uppercase(), color = Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp)
+                    Text(
+                        group.title.uppercase(),
+                        color = Muted,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.1.sp
+                    )
+
                     Card(
-                        colors = CardDefaults.cardColors(containerColor = PanelColor),
+                        colors = CardDefaults.cardColors(
+                            containerColor = PanelColor
+                        ),
                         shape = RoundedCornerShape(22.dp)
                     ) {
                         Column {
                             group.items.forEachIndexed { index, item ->
-                                SettingRow(item, onClick = { onOpen(item.action) })
+                                SettingRow(
+                                    item,
+                                    onClick = { onOpen(item.action) }
+                                )
+
                                 if (index != group.items.lastIndex) {
                                     HorizontalDivider(
-                                        modifier = Modifier.padding(start =  sixtyDp()),
-                                        color = Color(0xFFEDEEF0), thickness = 0.7.dp
+                                        modifier = Modifier.padding(
+                                            start = 60.dp
+                                        ),
+                                        color = Color(0xFFEDEEF0),
+                                        thickness = 0.7.dp
                                     )
                                 }
                             }
@@ -177,30 +294,66 @@ private fun SettingsHome(onOpen: (String) -> Unit) {
                     }
                 }
             }
+
             item {
-                Text("OnePlus-inspired interface • Independent companion app",
-                    color = Muted, fontSize = 11.sp, modifier = Modifier.fillMaxWidth())
+                Text(
+                    "OnePlus-inspired interface • Independent companion app",
+                    color = Muted,
+                    fontSize = 11.sp,
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
         }
     }
 }
 
-private fun sixtyDp() = 60.dp
-
 @Composable
-private fun SettingRow(item: SettingItem, onClick: () -> Unit) {
+private fun SettingRow(
+    item: SettingItem,
+    onClick: () -> Unit
+) {
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp),
+        Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(Modifier.size(38.dp).background(Color(0xFFFFF0EE), CircleShape), contentAlignment = Alignment.Center) {
-            Icon(item.icon, null, tint = Accent, modifier = Modifier.size(20.dp))
+        Box(
+            Modifier
+                .size(38.dp)
+                .background(Color(0xFFFFF0EE), CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                item.icon,
+                null,
+                tint = Accent,
+                modifier = Modifier.size(20.dp)
+            )
         }
+
         Spacer(Modifier.width(13.dp))
+
         Column(Modifier.weight(1f)) {
-            Text(item.title, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-            Text(item.subtitle, color = Muted, fontSize = 11.sp, lineHeight = 15.sp)
+            Text(
+                item.title,
+                color = Ink,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 15.sp
+            )
+            Text(
+                item.subtitle,
+                color = Muted,
+                fontSize = 11.sp,
+                lineHeight = 15.sp
+            )
         }
-        Icon(Icons.Rounded.ChevronRight, null, tint = Color(0xFF9AA0A8))
+
+        Icon(
+            Icons.Rounded.ChevronRight,
+            null,
+            tint = Color(0xFF9AA0A8)
+        )
     }
 }
